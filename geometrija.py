@@ -74,6 +74,56 @@ def tacke_na_stranicama(a, b, c):
     return skup
 
 
+def suprotni_znakovi(x, y):
+    # da li je jedan broj strogo pozitivan, a drugi strogo negativan
+    return (x > 0 and y < 0) or (x < 0 and y > 0)
+
+
+def duzi_se_sijeku(a, b, c, d):
+    # Da li duzi ab i cd imaju bar jednu zajednicku tacku?
+    # Racuna se i dodir (kraj jedne lezi na drugoj) i preklapanje na istoj pravoj,
+    # jer po pravilima ni to nije dozvoljeno.
+    o1 = orijentacija(a, b, c)
+    o2 = orijentacija(a, b, d)
+    o3 = orijentacija(c, d, a)
+    o4 = orijentacija(c, d, b)
+
+    # 1) pravi presjek: c i d su s razlicitih strana prave ab, a a i b s razlicitih strana prave cd
+    if suprotni_znakovi(o1, o2) and suprotni_znakovi(o3, o4):
+        return True
+
+    # 2) posebni slucajevi: neki kraj lezi na drugoj duzi
+    #    (ovo pokriva i dodir u vrhu i preklapanje dvije duzi na istoj pravoj)
+    if o1 == 0 and tacka_na_duzi(c, a, b):
+        return True
+    if o2 == 0 and tacka_na_duzi(d, a, b):
+        return True
+    if o3 == 0 and tacka_na_duzi(a, c, d):
+        return True
+    if o4 == 0 and tacka_na_duzi(b, c, d):
+        return True
+    return False
+
+
+def stranice(trougao):
+    # trougao je trojka tacaka (a, b, c), vraca listu od 3 stranice (parovi tacaka)
+    a = trougao[0]
+    b = trougao[1]
+    c = trougao[2]
+    return [(a, b), (b, c), (c, a)]
+
+
+def trouglovi_se_dodiruju(t1, t2):
+    # Dva trougla se dodiruju (ili sijeku) ako neka stranica jednog ima zajednicku
+    # tacku s nekom stranicom drugog. Trougao potpuno unutar drugog (bez dodira)
+    # NIJE dodir - to pravila dozvoljavaju.
+    for s1 in stranice(t1):
+        for s2 in stranice(t2):
+            if duzi_se_sijeku(s1[0], s1[1], s2[0], s2[1]):
+                return True
+    return False
+
+
 # testiranje (pokrece se samo kad se pokrene ovaj fajl direktno)
 if __name__ == "__main__":
     # kolinearnost
@@ -115,4 +165,55 @@ if __name__ == "__main__":
     obod = tacke_na_stranicama((0, 0), (0, 4), (2, 0))
     print("tacke na obodu trougla (0,0),(0,4),(2,0):", sorted(obod))
     assert len(obod) == 8
+    print("obod trougla: OK")
+
+    # presjek duzi - rucno napravljeni slucajevi
+    assert duzi_se_sijeku((0, 0), (2, 2), (0, 2), (2, 0))      # klasicni "X"
+    assert not duzi_se_sijeku((0, 0), (0, 2), (1, 0), (1, 2))  # paralelne
+    assert duzi_se_sijeku((0, 0), (0, 2), (0, 2), (3, 5))      # zajednicki kraj
+    assert duzi_se_sijeku((0, 0), (0, 4), (0, 2), (3, 2))      # kraj jedne na sredini druge
+    assert duzi_se_sijeku((0, 0), (0, 4), (0, 3), (0, 6))      # preklapanje na istoj pravoj
+    assert not duzi_se_sijeku((0, 0), (0, 2), (0, 3), (0, 6))  # ista prava, ali razmak
+    assert not duzi_se_sijeku((0, 0), (2, 2), (3, 3), (5, 0))  # (3,3) je na pravoj, ali van duzi
+    assert duzi_se_sijeku((0, 0), (2, 1), (2, 0), (0, 1))      # presjek u tacki (1, 0.5) koja nije tacka mreze
+    print("presjek duzi (rucni slucajevi): OK")
+
+    # Poredjenje s drugim nacinom racunanja: preko razlomaka (Fraction).
+    # Za duzi koje nisu paralelne rijesim sistem a + t*(b-a) = c + u*(d-c)
+    # i duzi se sijeku ako su t i u izmedju 0 i 1.
+    import random
+    from fractions import Fraction
+    random.seed(3)
+    provjereno = 0
+    for i in range(5000):
+        a = (random.randint(0, 5), random.randint(0, 5))
+        b = (random.randint(0, 5), random.randint(0, 5))
+        c = (random.randint(0, 5), random.randint(0, 5))
+        d = (random.randint(0, 5), random.randint(0, 5))
+        # simetrija: redoslijed duzi i krajeva ne smije mijenjati odgovor
+        r = duzi_se_sijeku(a, b, c, d)
+        assert r == duzi_se_sijeku(c, d, a, b) == duzi_se_sijeku(b, a, d, c)
+        v = (b[0] - a[0], b[1] - a[1])
+        w = (d[0] - c[0], d[1] - c[1])
+        nazivnik = v[0] * w[1] - v[1] * w[0]
+        if nazivnik == 0:
+            continue  # paralelne (ili tacka) - to su pokrili rucni slucajevi
+        ca = (c[0] - a[0], c[1] - a[1])
+        t = Fraction(ca[0] * w[1] - ca[1] * w[0], nazivnik)
+        u = Fraction(ca[0] * v[1] - ca[1] * v[0], nazivnik)
+        ocekivano = 0 <= t <= 1 and 0 <= u <= 1
+        assert r == ocekivano, (a, b, c, d)
+        provjereno += 1
+    print("presjek duzi (poredjenje s razlomcima,", provjereno, "parova): OK")
+
+    # dodir trouglova
+    veliki = ((0, 0), (0, 8), (8, 0))
+    mali_unutra = ((1, 1), (1, 3), (3, 1))   # potpuno unutra, ne dodiruje
+    assert not trouglovi_se_dodiruju(veliki, mali_unutra)
+    assert not trouglovi_se_dodiruju(mali_unutra, veliki)
+    assert trouglovi_se_dodiruju(veliki, ((0, 0), (5, 5), (6, 7)))   # zajednicki vrh
+    assert trouglovi_se_dodiruju(veliki, ((4, 4), (6, 6), (7, 5)))   # vrh na stranici (4,4)
+    assert trouglovi_se_dodiruju(veliki, ((2, 2), (9, 9), (9, 2)))   # stranice se sijeku
+    assert not trouglovi_se_dodiruju(veliki, ((6, 6), (9, 9), (9, 6)))  # odvojeni
+    print("dodir trouglova: OK")
     print("sve provjere prosle")
