@@ -15,13 +15,15 @@ def potrosene_tacke(trouglovi):
     return skup
 
 
-def provjeri_potez(tabla, trouglovi, potez):
+def provjeri_potez(tabla, trouglovi, potez, potrosene=None):
     # Vraca par (True, "") ako je potez dozvoljen,
     # a (False, razlog) ako nije. Razlog ce trebati u GUI-ju da kazemo igracu sta ne valja.
+    # "potrosene" se moze proslijediti gotovo (klasa Igra ih cuva), da se ne racunaju svaki put.
     if len(potez) != 3:
         return (False, "potez mora imati tacno 3 tacke")
 
-    potrosene = potrosene_tacke(trouglovi)
+    if potrosene is None:
+        potrosene = potrosene_tacke(trouglovi)
     for tacka in potez:
         if not tabla.je_na_tabli(tacka):
             return (False, "tacka " + str(tacka) + " nije na tabli")

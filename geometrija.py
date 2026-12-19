@@ -113,10 +113,30 @@ def stranice(trougao):
     return [(a, b), (b, c), (c, a)]
 
 
+def okvir(tacke):
+    # najmanji pravougaonik (sa stranicama paralelnim osama) koji sadrzi sve tacke:
+    # (min red, max red, min kolona, max kolona)
+    redovi = [t[0] for t in tacke]
+    kolone = [t[1] for t in tacke]
+    return (min(redovi), max(redovi), min(kolone), max(kolone))
+
+
+def okviri_se_preklapaju(o1, o2):
+    # Ako se okviri ne preklapaju (ni ne dodiruju), ni likovi u njima nemaju zajednicku tacku.
+    # Ovo je brza predprovjera prije skupljeg racunanja presjeka.
+    if o1[1] < o2[0] or o2[1] < o1[0]:
+        return False
+    if o1[3] < o2[2] or o2[3] < o1[2]:
+        return False
+    return True
+
+
 def trouglovi_se_dodiruju(t1, t2):
     # Dva trougla se dodiruju (ili sijeku) ako neka stranica jednog ima zajednicku
     # tacku s nekom stranicom drugog. Trougao potpuno unutar drugog (bez dodira)
     # NIJE dodir - to pravila dozvoljavaju.
+    if not okviri_se_preklapaju(okvir(t1), okvir(t2)):
+        return False
     for s1 in stranice(t1):
         for s2 in stranice(t2):
             if duzi_se_sijeku(s1[0], s1[1], s2[0], s2[1]):
