@@ -1,0 +1,124 @@
+/* boje igraca: 1 = plavi, 2 = narandzasti (kao na slici u zadatku) */
+:root {
+  --pozadina: #0b0b14;
+  --igrac1: #3d5afe;
+  --igrac2: #ff9800;
+  --tekst: #e0e0e0;
+}
+
+body {
+  margin: 0;
+  background: var(--pozadina);
+  color: var(--tekst);
+  font-family: system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 12px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 24px;
+}
+
+#status {
+  font-size: 18px;
+  min-width: 260px;
+}
+
+button {
+  font-size: 15px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+
+#okvir-table {
+  display: flex;
+  align-items: stretch;
+  gap: 24px;
+}
+
+/* bocne linije pokazuju boju igraca koji je na potezu */
+.bocna {
+  width: 4px;
+  border-radius: 2px;
+  margin: 20px 0;
+  background: var(--igrac1);
+}
+
+.na-potezu-2 .bocna {
+  background: var(--igrac2);
+}
+
+.kraj .bocna {
+  background: #555;
+}
+
+/* tacke */
+.tacka {
+  fill: #6b6b78;
+  cursor: pointer;
+}
+
+.tacka:hover {
+  fill: #ffffff;
+}
+
+.tacka.potrosena {
+  fill: #4a1418;
+  cursor: default;
+}
+
+.tacka.vrh {
+  fill: #ff1a1a;
+  cursor: default;
+}
+
+.tacka.izbacena {
+  fill: none;
+  cursor: default;
+}
+
+.tacka.izabrana {
+  fill: #ffffff;
+  stroke: #ffffff;
+  stroke-width: 3;
+}
+
+/* trouglovi: samo obrub, da se vide tacke ispod */
+.trougao {
+  fill: none;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.trougao.igrac1 {
+  stroke: var(--igrac1);
+}
+
+.trougao.igrac2 {
+  stroke: var(--igrac2);
+}
+
+.izbacena-x {
+  stroke: #444;
+  stroke-width: 2;
+}
+
+#poruka {
+  min-height: 24px;
+  margin-top: 8px;
+  color: #ff6e6e;
+}
+
+.uputa {
+  color: #888;
+  font-size: 14px;
+}

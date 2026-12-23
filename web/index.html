@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="utf-8">
+  <title>Triba</title>
+  <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+  <header>
+    <h1>Triba</h1>
+    <div id="status">Učitavam...</div>
+    <button id="nova">Nova igra</button>
+  </header>
+
+  <!-- tabla se crta u SVG-u: lakše je nego canvas jer svaka tačka može imati svoj klik -->
+  <main id="okvir-table">
+    <div class="bocna" id="lijeva"></div>
+    <svg id="tabla"></svg>
+    <div class="bocna" id="desna"></div>
+  </main>
+
+  <div id="poruka"></div>
+  <p class="uputa">Klikni tri tačke da nacrtaš trougao. Ponovni klik na označenu tačku poništava izbor.</p>
+
+  <script src="igra.js"></script>
+</body>
+</html>
