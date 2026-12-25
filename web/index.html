@@ -9,18 +9,70 @@
   <header>
     <h1>Triba</h1>
     <div id="status">Učitavam...</div>
-    <button id="nova">Nova igra</button>
   </header>
 
-  <!-- tabla se crta u SVG-u: lakše je nego canvas jer svaka tačka može imati svoj klik -->
-  <main id="okvir-table">
-    <div class="bocna" id="lijeva"></div>
-    <svg id="tabla"></svg>
-    <div class="bocna" id="desna"></div>
-  </main>
+  <div id="sadrzaj">
+    <!-- meni: izbor table i igrača -->
+    <aside id="meni">
+      <h2>Nova igra</h2>
+      <label>Redova (m) <input type="number" id="m" min="2" max="20" value="8"></label>
+      <label>Kolona (n) <input type="number" id="n" min="2" max="20" value="10"></label>
+      <label>Igrač 1 (plavi)
+        <select id="igrac1">
+          <option value="covjek">čovjek</option>
+          <option value="ai">AI</option>
+        </select>
+      </label>
+      <label>Igrač 2 (narandžasti)
+        <select id="igrac2">
+          <option value="covjek">čovjek</option>
+          <option value="ai">AI</option>
+        </select>
+      </label>
+      <label>AI vrijeme po potezu (s) <input type="number" id="vrijeme" min="0.1" max="30" step="0.1" value="1"></label>
 
-  <div id="poruka"></div>
-  <p class="uputa">Klikni tri tačke da nacrtaš trougao. Ponovni klik na označenu tačku poništava izbor.</p>
+      <h2>Ploča</h2>
+      <label>Oblik
+        <select id="oblik">
+          <option value="pravougaonik">pravougaonik</option>
+          <option value="krug">krug</option>
+          <option value="romb">romb</option>
+          <option value="krst">krst</option>
+        </select>
+      </label>
+      <button id="uredi">Uredi ploču (klik izbacuje tačku)</button>
+      <div class="red-dugmadi">
+        <button id="snimi">Snimi ploču</button>
+        <button id="ucitaj">Učitaj ploču</button>
+        <input type="file" id="fajl" accept=".txt" hidden>
+      </div>
+
+      <button id="pocni" class="glavno">Počni igru</button>
+      <button id="pauza" hidden>Pauza</button>
+    </aside>
+
+    <section>
+      <!-- tabla se crta u SVG-u: lakše je nego canvas jer svaka tačka može imati svoj klik -->
+      <main id="okvir-table">
+        <div class="bocna" id="lijeva"></div>
+        <svg id="tabla"></svg>
+        <div class="bocna" id="desna"></div>
+      </main>
+
+      <!-- pregled partije potez po potez -->
+      <div id="pregled">
+        <button id="na-pocetak" title="na početak">|&lt;</button>
+        <button id="nazad" title="potez nazad">&lt;</button>
+        <span id="broj-poteza">potez 0 / 0</span>
+        <button id="naprijed" title="potez naprijed">&gt;</button>
+        <button id="na-kraj" title="na kraj (trenutno stanje)">&gt;|</button>
+      </div>
+
+      <div id="poruka"></div>
+      <div id="info"></div>
+      <p class="uputa" id="uputa">Klikni tri tačke da nacrtaš trougao. Ponovni klik na označenu tačku poništava izbor.</p>
+    </section>
+  </div>
 
   <script src="igra.js"></script>
 </body>

@@ -39,6 +39,79 @@ button {
   cursor: pointer;
 }
 
+#sadrzaj {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* meni s lijeve strane */
+#meni {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 230px;
+  padding: 12px;
+  background: #15151f;
+  border-radius: 8px;
+}
+
+#meni h2 {
+  font-size: 16px;
+  margin: 8px 0 0 0;
+  color: #aaa;
+}
+
+#meni label {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  gap: 2px;
+}
+
+#meni input, #meni select {
+  font-size: 15px;
+  padding: 3px;
+}
+
+.red-dugmadi {
+  display: flex;
+  gap: 6px;
+}
+
+.red-dugmadi button {
+  flex: 1;
+}
+
+button.glavno {
+  margin-top: 10px;
+  font-weight: bold;
+}
+
+#pregled {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+#broj-poteza {
+  min-width: 110px;
+  text-align: center;
+}
+
+#info {
+  min-height: 20px;
+  color: #999;
+  font-size: 14px;
+}
+
 #okvir-table {
   display: flex;
   align-items: stretch;
@@ -97,6 +170,16 @@ button {
   fill: none;
   stroke-width: 3;
   stroke-linejoin: round;
+}
+
+.trougao.zadnji {
+  stroke-width: 5;
+}
+
+/* nevidljivi krug preko izbacene tacke, da se u uredjivanju moze kliknuti */
+.meta {
+  fill: transparent;
+  cursor: pointer;
 }
 
 .trougao.igrac1 {

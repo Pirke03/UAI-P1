@@ -47,6 +47,20 @@ class Igra:
         self.zapamcen_kraj = None
         return (True, "")
 
+    def vrati_potez(self):
+        # Ponisti zadnji odigrani potez (treba za minimax: probam potez pa ga vratim,
+        # umjesto da za svaki cvor kopiram cijelu igru).
+        # Tacke tog trougla smijem samo izbaciti iz skupa potrosenih: dva trougla se ne
+        # smiju dodirivati, pa nijedna tacka ne pripada obodu dva trougla.
+        potez = self.trouglovi.pop()
+        self.igraci.pop()
+        self.okviri.pop()
+        for t in tacke_na_stranicama(potez[0], potez[1], potez[2]):
+            self.potrosene.discard(t)
+        self.na_potezu = 3 - self.na_potezu
+        self.zapamcen_kraj = None
+        return potez
+
     def duz_je_slobodna(self, a, b):
         # da li duz ab ne dira nijednu stranicu odigranih trouglova
         okvir_duzi = okvir((a, b))
@@ -177,6 +191,14 @@ if __name__ == "__main__":
             spori.add(trojka)
     assert brzi == spori
     print("generator = provjera svih trojki,", len(brzi), "poteza")
+
+    # odigraj pa vrati -> stanje mora biti isto kao prije
+    prije = (list(ig.trouglovi), set(ig.potrosene), ig.na_potezu)
+    ig.odigraj(((1, 1), (1, 2), (2, 1)))
+    ig.vrati_potez()
+    assert (ig.trouglovi, ig.potrosene, ig.na_potezu) == prije
+    assert set(ig.svi_potezi()) == brzi
+    print("vrati_potez vraca isto stanje")
 
     ig.ispisi()
     print("sve provjere prosle")

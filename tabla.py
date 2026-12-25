@@ -73,10 +73,9 @@ class Tabla:
                     linija += ". "
             print(linija)
 
-    def snimi_u_fajl(self, ime_fajla):
+    def u_tekst(self):
         # format: prva linija "m n", onda m linija sa . i x
-        f = open(ime_fajla, "w")
-        f.write(str(self.m) + " " + str(self.n) + "\n")
+        tekst = str(self.m) + " " + str(self.n) + "\n"
         for red in range(self.m):
             linija = ""
             for kolona in range(self.n):
@@ -84,23 +83,70 @@ class Tabla:
                     linija += "x"
                 else:
                     linija += "."
-            f.write(linija + "\n")
+            tekst += linija + "\n"
+        return tekst
+
+    def snimi_u_fajl(self, ime_fajla):
+        f = open(ime_fajla, "w")
+        f.write(self.u_tekst())
         f.close()
+
+
+def tabla_iz_teksta(tekst):
+    # obrnuto od u_tekst; baca ValueError ako tekst ne valja (treba serveru, kad korisnik
+    # ucita pogresan fajl)
+    linije = tekst.strip().split("\n")
+    dijelovi = linije[0].split()
+    if len(dijelovi) != 2:
+        raise ValueError("prva linija mora biti 'm n'")
+    m = int(dijelovi[0])
+    n = int(dijelovi[1])
+    if m < 1 or n < 1 or m > 20 or n > 20:
+        raise ValueError("dimenzije moraju biti od 1 do 20")
+    if len(linije) < m + 1:
+        raise ValueError("fajl ima manje od " + str(m) + " redova table")
+    t = Tabla(m, n)
+    for red in range(m):
+        linija = linije[red + 1].strip()
+        if len(linija) < n:
+            raise ValueError("red " + str(red + 1) + " je prekratak")
+        for kolona in range(n):
+            if linija[kolona] == "x":
+                t.izbaci_tacku((red, kolona))
+            elif linija[kolona] != ".":
+                raise ValueError("dozvoljeni znakovi su samo . i x")
+    return t
 
 
 def ucitaj_iz_fajla(ime_fajla):
     f = open(ime_fajla, "r")
-    linije = f.read().split("\n")
+    tekst = f.read()
     f.close()
-    dijelovi = linije[0].split()
-    m = int(dijelovi[0])
-    n = int(dijelovi[1])
+    return tabla_iz_teksta(tekst)
+
+
+OBLICI = ["pravougaonik", "krug", "romb", "krst"]
+
+
+def napravi_oblik(m, n, oblik):
+    # Ploca drugacijeg oblika = pravougaona tabla s izbacenim tackama van oblika.
+    # Udaljenosti racunam od centra table, "normalizovano" da oblik popuni tablu.
     t = Tabla(m, n)
-    for red in range(m):
-        linija = linije[red + 1]
-        for kolona in range(n):
-            if linija[kolona] == "x":
-                t.izbaci_tacku((red, kolona))
+    centar_r = (t.m - 1) / 2
+    centar_k = (t.n - 1) / 2
+    for (r, k) in t.sve_tacke():
+        # dr i dk su od -1 do 1 (rub table)
+        dr = (r - centar_r) / max(centar_r, 0.5)
+        dk = (k - centar_k) / max(centar_k, 0.5)
+        unutra = True
+        if oblik == "krug":
+            unutra = dr * dr + dk * dk <= 1.05
+        elif oblik == "romb":
+            unutra = abs(dr) + abs(dk) <= 1.05
+        elif oblik == "krst":
+            unutra = abs(dr) <= 0.35 or abs(dk) <= 0.35
+        if not unutra:
+            t.izbaci_tacku((r, k))
     return t
 
 
@@ -121,3 +167,15 @@ if __name__ == "__main__":
     t3 = ucitaj_iz_fajla("ploce/test_ploca.txt")
     print("ucitana iz fajla:")
     t3.ispisi()
+    assert t3.izbacene == {(0, 0), (2, 3)}
+
+    # neispravan tekst mora dati gresku, ne pogresnu tablu
+    for los in ["abc", "2 2\n..", "2 2\n..\n.?", "30 30\n"]:
+        try:
+            tabla_iz_teksta(los)
+            assert False, "trebalo je odbiti: " + los
+        except ValueError as greska:
+            print("odbijeno:", repr(los), "->", greska)
+
+    for oblik in OBLICI:
+        napravi_oblik(9, 11, oblik).ispisi()
